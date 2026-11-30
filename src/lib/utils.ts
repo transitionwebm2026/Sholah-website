@@ -16,3 +16,8 @@ export function formatDate(isoDate: string, locale: string) {
     timeZone: 'Africa/Cairo'
   }).format(new Date(isoDate));
 }
+
+/** File size for people: "420 KB", "15.8 MB". */
+export function formatBytes(bytes: number) {
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}

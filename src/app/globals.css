@@ -764,3 +764,32 @@
     padding: 0;
   }
 }
+
+/* Research-PDF viewer (PdfReader): dialog and page fade in, the book settles, the hint fades out. */
+@keyframes pub-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pub-book-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes pub-hint {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  10%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}

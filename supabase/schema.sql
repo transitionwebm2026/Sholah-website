@@ -215,6 +215,27 @@ create table if not exists public.videos_gallery (
   updated_at    timestamptz not null default now()
 );
 
+-- ---------- Research PDFs (the "books" under the articles page) -----------------------------
+
+create table if not exists public.publications (
+  id           uuid primary key default gen_random_uuid(),
+  title        jsonb not null default '{"ar":"","en":""}',
+  -- One line under the title.
+  description  jsonb not null default '{"ar":"","en":""}',
+  -- Small chip above the title, e.g. "Cells · 2021".
+  tag          jsonb not null default '{"ar":"","en":""}',
+  -- The PDF: a Storage URL (`documents` bucket) or a site path such as /media/publications/x.pdf.
+  file_url     text not null check (file_url <> ''),
+  -- Made from the PDF's first page when it is uploaded in the dashboard.
+  cover_url    text,
+  page_count   integer check (page_count is null or page_count > 0),
+  file_size    bigint check (file_size is null or file_size > 0),
+  is_published boolean not null default true,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
 -- ---------- Patient reviews -----------------------------------------------------------
 
 create table if not exists public.patient_reviews (
@@ -298,7 +319,7 @@ declare t text;
 begin
   foreach t in array array[
     'site_settings', 'hero_sections', 'page_sections', 'doctors_profile', 'surgeries_services',
-    'surgery_procedures', 'articles', 'videos_gallery', 'patient_reviews', 'faqs', 'consultation_leads'
+    'surgery_procedures', 'articles', 'videos_gallery', 'publications', 'patient_reviews', 'faqs', 'consultation_leads'
   ] loop
     execute format('drop trigger if exists %I on public.%I', t || '_touch', t);
     execute format(
@@ -316,7 +337,7 @@ grant usage on schema public to anon, authenticated;
 grant select on
   public.site_settings, public.hero_sections, public.page_sections, public.doctors_profile,
   public.surgeries_services, public.surgery_procedures, public.articles, public.videos_gallery,
-  public.patient_reviews, public.faqs
+  public.publications, public.patient_reviews, public.faqs
 to anon, authenticated;
 
 grant insert on public.consultation_leads to anon, authenticated;
@@ -324,7 +345,7 @@ grant insert on public.consultation_leads to anon, authenticated;
 grant select, insert, update, delete on
   public.site_settings, public.hero_sections, public.page_sections, public.doctors_profile,
   public.surgeries_services, public.surgery_procedures, public.articles, public.videos_gallery,
-  public.patient_reviews, public.faqs, public.consultation_leads
+  public.publications, public.patient_reviews, public.faqs, public.consultation_leads
 to authenticated;
 
 grant select on public.admin_users to authenticated;
@@ -340,6 +361,7 @@ alter table public.surgeries_services enable row level security;
 alter table public.surgery_procedures enable row level security;
 alter table public.articles           enable row level security;
 alter table public.videos_gallery     enable row level security;
+alter table public.publications       enable row level security;
 alter table public.patient_reviews    enable row level security;
 alter table public.faqs               enable row level security;
 alter table public.consultation_leads enable row level security;
@@ -366,6 +388,7 @@ begin
       ('surgery_procedures', 'is_published and exists (select 1 from public.surgeries_services s where s.id = service_id and s.is_published)'),
       ('articles',           'status = ''published'' and published_at <= now()'),
       ('videos_gallery',     'is_published'),
+      ('publications',       'is_published'),
       ('patient_reviews',    'is_visible'),
       ('faqs',               'is_visible')
     ) as v(t, visible)
@@ -376,7 +399,7 @@ begin
 
   foreach t in array array[
     'site_settings', 'hero_sections', 'page_sections', 'doctors_profile', 'surgeries_services',
-    'surgery_procedures', 'articles', 'videos_gallery', 'patient_reviews', 'faqs', 'consultation_leads'
+    'surgery_procedures', 'articles', 'videos_gallery', 'publications', 'patient_reviews', 'faqs', 'consultation_leads'
   ] loop
     execute format('drop policy if exists "admin full access" on public.%I', t);
     execute format(
@@ -403,7 +426,9 @@ values
   ('images', 'images', true, 10485760,
     array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/svg+xml']),
   ('videos', 'videos', true, 52428800,
-    array['video/mp4', 'video/webm', 'video/quicktime'])
+    array['video/mp4', 'video/webm', 'video/quicktime']),
+  ('documents', 'documents', true, 26214400,
+    array['application/pdf'])
 on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,
@@ -417,20 +442,20 @@ drop policy if exists "cms media: admins delete" on storage.objects;
 -- Public files are served by URL without any policy; this one only enables listing for admins.
 create policy "cms media: admins read" on storage.objects
   for select to authenticated
-  using (bucket_id in ('images', 'videos') and (select public.is_admin()));
+  using (bucket_id in ('images', 'videos', 'documents') and (select public.is_admin()));
 
 create policy "cms media: admins upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id in ('images', 'videos') and (select public.is_admin()));
+  with check (bucket_id in ('images', 'videos', 'documents') and (select public.is_admin()));
 
 create policy "cms media: admins update" on storage.objects
   for update to authenticated
-  using (bucket_id in ('images', 'videos') and (select public.is_admin()))
-  with check (bucket_id in ('images', 'videos') and (select public.is_admin()));
+  using (bucket_id in ('images', 'videos', 'documents') and (select public.is_admin()))
+  with check (bucket_id in ('images', 'videos', 'documents') and (select public.is_admin()));
 
 create policy "cms media: admins delete" on storage.objects
   for delete to authenticated
-  using (bucket_id in ('images', 'videos') and (select public.is_admin()));
+  using (bucket_id in ('images', 'videos', 'documents') and (select public.is_admin()));
 
 -- =====================================================================================
 --  Make yourself an admin (after creating the user in Authentication → Users → Add user):

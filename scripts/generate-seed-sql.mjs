@@ -21,6 +21,7 @@ const TABLES = [
   ['surgery_procedures', 'id'],
   ['articles', 'id'],
   ['videos_gallery', 'id'],
+  ['publications', 'id'],
   ['patient_reviews', 'id'],
   ['faqs', 'id']
 ];

@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "pdfjs": "node scripts/copy-pdfjs.mjs",
+    "predev": "npm run pdfjs",
     "dev": "next dev",
-    "prebuild": "node scripts/optimize-images.mjs && node scripts/check-messages.mjs",
+    "prebuild": "node scripts/optimize-images.mjs && node scripts/check-messages.mjs && npm run pdfjs",
     "build": "next build",
     "postbuild": "node scripts/flatten-rsc-segments.mjs",
     "preview": "serve out",
@@ -23,6 +25,7 @@
     "lucide-react": "^1.55.0",
     "next": "^16.4.0",
     "next-intl": "^4.14.9",
+    "pdfjs-dist": "^6.3.289",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

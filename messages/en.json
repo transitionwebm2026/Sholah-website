@@ -112,6 +112,27 @@
       "notFound": "This article is not available or has been removed."
     }
   },
+  "Publications": {
+    "browse": "Browse",
+    "browseLabel": "Browse {title}",
+    "download": "Download PDF",
+    "pages": "Pages",
+    "size": "Size",
+    "format": "Format",
+    "page": "Page {page}",
+    "pageOf": "Page {page} of {total}",
+    "loading": "Opening the paper…",
+    "error": "This paper can’t be shown here. You can download it and open it on your device.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "hint": "Swipe the page or use the arrows to turn it",
+    "hintLong": "Scroll to read",
+    "close": "Close",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "Contact": {
     "form": {
       "title": "Booking & consultation request",

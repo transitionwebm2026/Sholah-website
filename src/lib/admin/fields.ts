@@ -21,6 +21,11 @@ export type Field =
   | (Base & {type: 'image'; folder: string; maxWidth?: number; required?: boolean; aspect?: string})
   /** Uploaded video file or a pasted YouTube / .mp4 link. Can fill sibling duration/orientation fields. */
   | (Base & {type: 'video'; folder: string; durationKey?: string; orientationKey?: string; required?: boolean})
+  /**
+   * An uploaded PDF (`documents` bucket). On upload its page count, size and a cover image made from the
+   * first page go into the sibling fields named here (the cover only when empty or itself made automatically).
+   */
+  | (Base & {type: 'pdf'; folder: string; pagesKey?: string; sizeKey?: string; coverKey?: string; coverFolder?: string; required?: boolean})
   | (Base & {type: 'weekdays'})
   /** Slugs of specialties from `surgeries_services`, kept in their Services-page order. */
   | (Base & {type: 'services'})

@@ -3,14 +3,15 @@
 import {supabaseKey, supabaseUrl} from '@/lib/cms/rest';
 import {getAdminClient} from './supabase';
 
-export type Bucket = 'images' | 'videos';
+export type Bucket = 'images' | 'videos' | 'documents';
 
 /** Matches `file_size_limit` of the buckets in supabase/schema.sql. */
-export const MAX_BYTES: Record<Bucket, number> = {images: 10 * 1024 * 1024, videos: 50 * 1024 * 1024};
+export const MAX_BYTES: Record<Bucket, number> = {images: 10 * 1024 * 1024, videos: 50 * 1024 * 1024, documents: 25 * 1024 * 1024};
 
 export const ACCEPT: Record<Bucket, string> = {
   images: 'image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml',
-  videos: 'video/mp4,video/webm,video/quicktime'
+  videos: 'video/mp4,video/webm,video/quicktime',
+  documents: 'application/pdf'
 };
 
 const EXTENSIONS: Record<string, string> = {
@@ -22,7 +23,8 @@ const EXTENSIONS: Record<string, string> = {
   'image/svg+xml': 'svg',
   'video/mp4': 'mp4',
   'video/webm': 'webm',
-  'video/quicktime': 'mov'
+  'video/quicktime': 'mov',
+  'application/pdf': 'pdf'
 };
 
 /** `timestamp-name.ext` with a URL-safe ASCII name (Arabic file names become "file"). */

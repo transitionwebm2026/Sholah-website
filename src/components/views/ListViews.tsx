@@ -4,6 +4,7 @@
 import {useLocale, useTranslations} from 'next-intl';
 import {ArticleCard} from '@/components/cards/ArticleCard';
 import {ReviewCard} from '@/components/cards/ReviewCard';
+import {PublicationsLibrary} from '@/components/publications/PublicationsLibrary';
 import {VideoCard} from '@/components/cards/VideoCard';
 import {Container} from '@/components/ui/Container';
 import {CtaSection} from '@/components/ui/CtaSection';
@@ -112,6 +113,8 @@ export function ArticlesView({initial}: {initial: ArticlesViewData}) {
           </Container>
         </Section>
       )}
+
+      <PublicationsLibrary library={v.library} />
 
       <CtaSection band={v.hero.band} />
 

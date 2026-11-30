@@ -16,6 +16,7 @@ import type {
   L10n,
   PageKey,
   PhoneRow,
+  PublicationRow,
   RichNode,
   SectionContents,
   SectionKey,
@@ -145,6 +146,31 @@ function video(row: VideoRow, l: Locale): VideoView {
     thumbnail: row.thumbnail_url,
     orientation: row.orientation === 'landscape' ? 'landscape' : 'portrait',
     duration: row.duration ?? ''
+  };
+}
+
+export type PublicationView = {
+  id: string;
+  title: string;
+  description: string;
+  tag: string;
+  file: string;
+  cover: string | null;
+  pages: number | null;
+  /** Bytes. */
+  size: number | null;
+};
+
+function publication(row: PublicationRow, l: Locale): PublicationView {
+  return {
+    id: row.id,
+    title: tr(row.title, l),
+    description: tr(row.description, l),
+    tag: tr(row.tag, l),
+    file: row.file_url,
+    cover: row.cover_url || null,
+    pages: row.page_count || null,
+    size: row.file_size || null
   };
 }
 
@@ -398,7 +424,14 @@ function buildArticles(ds: Partial<Datasets>, l: Locale) {
     hero: hero(ds.heroes, 'articles', l),
     grid: heading(section(ds.sections, 'articles.blocks').grid, l),
     featured,
-    articles: cards.filter((a) => a !== featured)
+    articles: cards.filter((a) => a !== featured),
+    // The research PDFs under the articles; a paper without a file has nothing to open.
+    library: {
+      ...heading(section(ds.sections, 'publications'), l),
+      items: list(ds.publications)
+        .filter((p) => p.file_url)
+        .map((p) => publication(p, l))
+    }
   };
 }
 
@@ -468,7 +501,7 @@ export const VIEW_DATASETS: {[K in ViewKey]: readonly DatasetName[]} = {
   services: ['heroes', 'sections', 'services', 'procedures', 'faqs'],
   reviews: ['heroes', 'sections', 'reviews'],
   videos: ['heroes', 'sections', 'videos'],
-  articles: ['heroes', 'sections', 'articles'],
+  articles: ['heroes', 'sections', 'articles', 'publications'],
   article: ['heroes', 'articles', 'article'],
   contact: ['heroes', 'sections']
 };

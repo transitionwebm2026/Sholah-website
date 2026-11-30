@@ -1,8 +1,9 @@
 'use client';
 
-import {Film, ImageUp, Link2, RefreshCw, Trash2, UploadCloud} from 'lucide-react';
+import {FileText, Film, ImageUp, Link2, RefreshCw, Trash2, UploadCloud} from 'lucide-react';
 import {useId, useRef, useState, useSyncExternalStore, type DragEvent} from 'react';
 import {youtubeId} from '@/lib/cms/media';
+import {inspectPdf} from '@/lib/pdf';
 import {ACCEPT, MAX_BYTES, prepareImage, readVideoMeta, uploadFile, type Bucket} from '@/lib/admin/upload';
 import {cn} from '@/lib/utils';
 import {Button, inputClass, useToast} from './ui';
@@ -24,7 +25,7 @@ export function useUploading(): boolean {
 /* ---------- Component ---------- */
 
 type Props = {
-  kind: 'image' | 'video';
+  kind: 'image' | 'video' | 'pdf';
   value: string;
   onChange: (url: string) => void;
   /** Storage folder inside the bucket, e.g. `articles` or `videos/thumbnails`. */
@@ -35,6 +36,10 @@ type Props = {
   aspect?: string;
   /** Video only: called with the duration/orientation read from a chosen file. */
   onVideoMeta?: (meta: {duration: string; orientation: 'portrait' | 'landscape'}) => void;
+  /** PDF only: called with the page count, size and a cover image (uploaded to `images`) made from the first page. */
+  onPdfMeta?: (meta: {pages: number; size: number; cover: string | null}) => void;
+  /** PDF only: storage folder (in `images`) for the cover made from the first page. */
+  coverFolder?: string;
   id?: string;
 };
 
@@ -43,19 +48,19 @@ type Props = {
  * the `images`/`videos` bucket as `timestamp-name.ext` → the public URL is put into the form.
  * A link can be pasted instead (YouTube or .mp4 for videos, any image URL for images).
  */
-export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspect, onVideoMeta, id}: Props) {
+export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspect, onVideoMeta, onPdfMeta, coverFolder = 'publications/covers', id}: Props) {
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const linkId = useId();
   const [progress, setProgress] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [showLink, setShowLink] = useState(false);
-  const bucket: Bucket = kind === 'image' ? 'images' : 'videos';
+  const bucket: Bucket = kind === 'image' ? 'images' : kind === 'pdf' ? 'documents' : 'videos';
 
   async function handleFile(file: File) {
     const allowed = ACCEPT[bucket].split(',');
     if (!allowed.includes(file.type)) {
-      toast(kind === 'image' ? 'اختر صورة (JPG أو PNG أو WebP أو SVG).' : 'اختر فيديو MP4 أو WebM أو MOV.', 'error');
+      toast(kind === 'image' ? 'اختر صورة (JPG أو PNG أو WebP أو SVG).' : kind === 'pdf' ? 'اختر ملف PDF.' : 'اختر فيديو MP4 أو WebM أو MOV.', 'error');
       return;
     }
     activeUploads++;
@@ -73,7 +78,12 @@ export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspe
       }
       const url = await uploadFile(bucket, folder, upload, setProgress);
       onChange(url);
-      toast(kind === 'image' ? 'تم رفع الصورة' : 'تم رفع الفيديو');
+      if (kind === 'pdf') {
+        toast('تم رفع الملف — جارٍ قراءة عدد الصفحات وعمل الغلاف…');
+        await describePdf(upload);
+      } else {
+        toast(kind === 'image' ? 'تم رفع الصورة' : 'تم رفع الفيديو');
+      }
     } catch (error) {
       toast(error instanceof Error ? error.message : String(error), 'error');
     } finally {
@@ -81,6 +91,24 @@ export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspe
       emit();
       setProgress(null);
       if (inputRef.current) inputRef.current.value = '';
+    }
+  }
+
+  /** Page count, size and a cover from the first page, read from the chosen file itself (before it is even downloaded again). */
+  async function describePdf(file: File) {
+    if (!onPdfMeta) return;
+    const local = URL.createObjectURL(file);
+    try {
+      const info = await inspectPdf(local);
+      let cover: string | null = null;
+      if (info.cover) cover = await uploadFile('images', coverFolder, new File([info.cover], 'cover.jpg', {type: 'image/jpeg'}));
+      onPdfMeta({pages: info.pages, size: file.size, cover});
+      toast(cover ? 'تم عمل الغلاف من أول صفحة' : 'تمت قراءة الملف');
+    } catch (error) {
+      console.error('[pdf] could not read', error);
+      toast('رُفع الملف، لكن تعذّرت قراءته لعمل الغلاف. ارفع صورة الغلاف بنفسك.', 'error');
+    } finally {
+      URL.revokeObjectURL(local);
     }
   }
 
@@ -98,8 +126,10 @@ export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspe
     <div className="space-y-2">
       {value && !uploading ? (
         <div className="overflow-hidden rounded-xl border border-white/10 bg-navy-950/70">
-          <div className={cn('relative grid place-items-center bg-[repeating-conic-gradient(#0a1a33_0_25%,#0d2142_0_50%)] bg-[length:20px_20px]', aspect ?? (kind === 'video' ? 'aspect-video' : 'aspect-[16/9]'))}>
-            {kind === 'image' ? (
+          <div className={cn('relative grid place-items-center bg-[repeating-conic-gradient(#0a1a33_0_25%,#0d2142_0_50%)] bg-[length:20px_20px]', aspect ?? (kind === 'video' ? 'aspect-video' : kind === 'pdf' ? 'h-28' : 'aspect-[16/9]'))}>
+            {kind === 'pdf' ? (
+              <FileText aria-hidden strokeWidth={1.4} className="size-12 text-gold-400" />
+            ) : kind === 'image' ? (
               // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary URL
               <img src={value} alt="" className="absolute inset-0 size-full object-contain" />
             ) : ytId ? (
@@ -155,12 +185,14 @@ export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspe
             </>
           ) : (
             <>
-              {kind === 'image' ? <ImageUp aria-hidden className="size-8 text-gold-400" /> : <Film aria-hidden className="size-8 text-gold-400" />}
+              {kind === 'image' ? <ImageUp aria-hidden className="size-8 text-gold-400" /> : kind === 'pdf' ? <FileText aria-hidden className="size-8 text-gold-400" /> : <Film aria-hidden className="size-8 text-gold-400" />}
               <span className="text-sm font-semibold">اسحب الملف هنا أو اضغط للاختيار من الجهاز</span>
               <span className="text-xs text-white/50">
                 {kind === 'image'
                   ? 'JPG · PNG · WebP · SVG — تُصغَّر الصور تلقائيًا قبل الرفع'
-                  : `MP4 · WebM · MOV — حتى ${MAX_BYTES.videos / 1024 / 1024} ميجابايت`}
+                  : kind === 'pdf'
+                    ? `PDF — حتى ${MAX_BYTES.documents / 1024 / 1024} ميجابايت، ويُعمل الغلاف من أول صفحة تلقائيًا`
+                    : `MP4 · WebM · MOV — حتى ${MAX_BYTES.videos / 1024 / 1024} ميجابايت`}
               </span>
             </>
           )}
@@ -179,29 +211,31 @@ export function MediaInput({kind, value, onChange, folder, maxWidth = 1600, aspe
         }}
       />
 
-      <div>
-        <button
-          type="button"
-          onClick={() => setShowLink((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 hover:text-gold-300"
-          aria-expanded={showLink}
-          aria-controls={linkId}
-        >
-          <Link2 aria-hidden className="size-3.5" />
-          {kind === 'video' ? 'أو الصق رابط يوتيوب / رابط فيديو مباشر' : 'أو الصق رابط صورة'}
-        </button>
-        {showLink && (
-          <input
-            id={linkId}
-            type="url"
-            dir="ltr"
-            value={value}
-            onChange={(e) => onChange(e.target.value.trim())}
-            placeholder={kind === 'video' ? 'https://www.youtube.com/watch?v=…' : 'https://…'}
-            className={cn(inputClass, 'mt-2 text-sm')}
-          />
-        )}
-      </div>
+      {kind !== 'pdf' && (
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowLink((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 hover:text-gold-300"
+            aria-expanded={showLink}
+            aria-controls={linkId}
+          >
+            <Link2 aria-hidden className="size-3.5" />
+            {kind === 'video' ? 'أو الصق رابط يوتيوب / رابط فيديو مباشر' : 'أو الصق رابط صورة'}
+          </button>
+          {showLink && (
+            <input
+              id={linkId}
+              type="url"
+              dir="ltr"
+              value={value}
+              onChange={(e) => onChange(e.target.value.trim())}
+              placeholder={kind === 'video' ? 'https://www.youtube.com/watch?v=…' : 'https://…'}
+              className={cn(inputClass, 'mt-2 text-sm')}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

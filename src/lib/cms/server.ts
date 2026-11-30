@@ -16,6 +16,7 @@ import type {
   FaqRow,
   HeroRow,
   ProcedureRow,
+  PublicationRow,
   ReviewRow,
   SectionRow,
   ServiceRow,
@@ -33,6 +34,7 @@ type Seed = {
   surgery_procedures: ProcedureRow[];
   articles: ArticleRow[];
   videos_gallery: VideoRow[];
+  publications: PublicationRow[];
   patient_reviews: ReviewRow[];
   faqs: FaqRow[];
 };
@@ -60,6 +62,7 @@ function seedDataset<N extends DatasetName>(name: N, slug?: string): Datasets[N]
     articles: () => published.map(({content, seo, ...card}) => card),
     article: () => published.find((a) => a.slug === slug) ?? null,
     videos: () => bySortOrder(seed.videos_gallery.filter((v) => v.is_published !== false)),
+    publications: () => bySortOrder(seed.publications.filter((p) => p.is_published !== false)),
     reviews: () => bySortOrder(seed.patient_reviews.filter((r) => r.is_visible !== false)),
     faqs: () => bySortOrder(seed.faqs.filter((f) => f.is_visible !== false))
   };

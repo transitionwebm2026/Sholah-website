@@ -231,6 +231,36 @@ function FieldControl({field, value, onSet}: {field: Exclude<Field, {type: 'head
         </div>
       );
 
+    case 'pdf':
+      return (
+        <div>
+          <Label htmlFor={id} hint={field.hint} required={required}>
+            {field.label}
+          </Label>
+          <MediaInput
+            id={id}
+            kind="pdf"
+            folder={field.folder}
+            value={(value as string) ?? ''}
+            onChange={set}
+            coverFolder={field.coverFolder}
+            onPdfMeta={(meta) => {
+              // Fill the sibling fields from the file itself (one update each, so nothing is lost).
+              if (field.pagesKey) onSet(field.pagesKey, meta.pages);
+              if (field.sizeKey) onSet(field.sizeKey, meta.size);
+              if (field.coverKey && meta.cover) {
+                const cover = meta.cover;
+                // A cover picked by hand stays; an empty, automatic or bundled one is replaced.
+                onSet(field.coverKey, (previous: unknown) => {
+                  const current = String(previous ?? '');
+                  return !current || current.includes('/covers/') || current.startsWith('/media/') ? cover : previous;
+                });
+              }
+            }}
+          />
+        </div>
+      );
+
     case 'weekdays': {
       const days = Array.isArray(value) ? (value as string[]) : [];
       return (

@@ -596,6 +596,42 @@ export function withVideoSource(row: Record<string, unknown>): Record<string, un
   return {...row, video_url: url, source};
 }
 
+/* ---------- Research PDFs (the books under the articles page) ---------- */
+
+/** The title and caption above the books (page_sections → «publications», the content is the heading itself). */
+export const publicationsHeadingFields: Field[] = [
+  {type: 'l10n', key: 'eyebrow', label: 'العنوان الصغير (فوق العنوان)'},
+  {type: 'l10n', key: 'title', label: 'العنوان', hint: 'فارغ = يظهر الكتب بدون عنوان.'},
+  {type: 'l10n', key: 'description', label: 'الوصف (سطر أو سطران تحت العنوان)', multiline: true}
+];
+
+export const publicationFields: Field[] = [
+  {type: 'l10n', key: 'title', label: 'عنوان البحث', required: true, hint: 'يُفضَّل كتابة العنوان العلمي كما نُشر (بالإنجليزية) في الخانتين.'},
+  {type: 'l10n', key: 'description', label: 'وصف مختصر', multiline: true, hint: 'جملة واحدة تشرح موضوع البحث للقارئ العادي.'},
+  {type: 'l10n', key: 'tag', label: 'الوسم فوق العنوان', hint: 'مثل: Cells · 2021 (اسم المجلة والسنة).'},
+  {
+    type: 'pdf',
+    key: 'file_url',
+    label: 'ملف الـ PDF',
+    folder: 'publications',
+    pagesKey: 'page_count',
+    sizeKey: 'file_size',
+    coverKey: 'cover_url',
+    required: true,
+    hint: 'عند الرفع يُقرأ عدد الصفحات والحجم ويُعمل غلاف الكتاب من أول صفحة تلقائيًا.'
+  },
+  {
+    type: 'image',
+    key: 'cover_url',
+    label: 'صورة الغلاف',
+    folder: 'publications/covers',
+    maxWidth: 900,
+    aspect: 'aspect-[17/24] max-h-80 mx-auto',
+    hint: 'تُعمل تلقائيًا من أول صفحة في الملف. ارفع صورة بنفسك فقط إن أردت غلافًا مختلفًا (نسبة 17:24 تقريبًا).'
+  },
+  {type: 'toggle', key: 'is_published', label: 'ظاهر على الموقع'}
+];
+
 /* ---------- Reviews & FAQs ---------- */
 
 export const reviewFields: Field[] = [

@@ -2,6 +2,7 @@
 
 import type {Session} from '@supabase/supabase-js';
 import {
+  BookOpen,
   Clapperboard,
   CircleHelp,
   ExternalLink,
@@ -55,6 +56,7 @@ const NAV = [
   {href: '/admin/services', label: 'الخدمات والعمليات', icon: Stethoscope},
   {href: '/admin/videos', label: 'الفيديوهات', icon: Clapperboard},
   {href: '/admin/articles', label: 'المقالات', icon: Newspaper},
+  {href: '/admin/publications', label: 'الأبحاث (PDF)', hint: 'الكتب أسفل المقالات', icon: BookOpen},
   {href: '/admin/reviews', label: 'آراء المرضى', icon: Star},
   {href: '/admin/faqs', label: 'الأسئلة الشائعة', icon: CircleHelp},
   {href: '/admin/leads', label: 'طلبات الاستشارة', icon: Inbox}

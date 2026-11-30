@@ -1483,6 +1483,23 @@
           }
         }
       }
+    },
+    {
+      "key": "publications",
+      "content": {
+        "eyebrow": {
+          "ar": "الأبحاث العلمية",
+          "en": "Scientific research"
+        },
+        "title": {
+          "ar": "أبحاث ومنشورات علمية",
+          "en": "Research & Publications"
+        },
+        "description": {
+          "ar": "دراسات وأبحاث علمية شارك فيها د. أحمد شولح في جراحة التجميل والترميم والطب التجديدي. تصفّحها صفحة بصفحة أو حمّلها بصيغة PDF.",
+          "en": "Scientific studies Dr. Ahmed Shoulah took part in, spanning plastic and reconstructive surgery and regenerative medicine. Browse them page by page or download the PDF."
+        }
+      }
     }
   ],
   "surgeries_services": [
@@ -3601,6 +3618,155 @@
       },
       "is_visible": true,
       "sort_order": 7
+    }
+  ],
+  "publications": [
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1001",
+      "title": {
+        "ar": "Regenerative Medicine in Striae Distensae: Current Evidence, Therapeutic Rationale, and Future Perspectives",
+        "en": "Regenerative Medicine in Striae Distensae: Current Evidence, Therapeutic Rationale, and Future Perspectives"
+      },
+      "description": {
+        "ar": "مراجعة سردية للأساس العلاجي وتطبيقات وسلامة وحدود الطب التجديدي في علاج علامات التمدد.",
+        "en": "A narrative review of the therapeutic rationale, applications, safety and limits of regenerative medicine in treating striae distensae."
+      },
+      "tag": {
+        "ar": "IJDVLS · 2026",
+        "en": "IJDVLS · 2026"
+      },
+      "file_url": "/media/publications/regenerative-medicine-striae-distensae.pdf",
+      "cover_url": "/media/publications/regenerative-medicine-striae-distensae.jpg",
+      "page_count": 7,
+      "file_size": 250951,
+      "is_published": true,
+      "sort_order": 0
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1002",
+      "title": {
+        "ar": "The utility and outcomes of the temporalis muscle flap for palate reconstruction after maxillectomy for malignancy",
+        "en": "The utility and outcomes of the temporalis muscle flap for palate reconstruction after maxillectomy for malignancy"
+      },
+      "description": {
+        "ar": "دراسة توثّق فائدة ونتائج شريحة العضلة الصدغية في ترميم سقف الحلق بعد استئصال الفك العلوي بسبب الأورام.",
+        "en": "A study documenting the utility and outcomes of the temporalis muscle flap in reconstructing the palate after maxillectomy for malignancy."
+      },
+      "tag": {
+        "ar": "Asian J Surg · 2024",
+        "en": "Asian J Surg · 2024"
+      },
+      "file_url": "/media/publications/temporalis-flap-palate-reconstruction.pdf",
+      "cover_url": "/media/publications/temporalis-flap-palate-reconstruction.jpg",
+      "page_count": 7,
+      "file_size": 2985016,
+      "is_published": true,
+      "sort_order": 1
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1003",
+      "title": {
+        "ar": "Adipose mesenchymal stem cells combined with platelet-rich plasma accelerate diabetic wound healing by modulating the Notch pathway",
+        "en": "Adipose mesenchymal stem cells combined with platelet-rich plasma accelerate diabetic wound healing by modulating the Notch pathway"
+      },
+      "description": {
+        "ar": "الجمع بين الخلايا الجذعية الدهنية والبلازما الغنية بالصفائح يسرّع التئام جروح السكر في الفئران عبر مسار Notch.",
+        "en": "Combining adipose-derived stem cells with platelet-rich plasma speeds up diabetic wound healing in rats through the Notch pathway."
+      },
+      "tag": {
+        "ar": "Stem Cell Res Ther · 2021",
+        "en": "Stem Cell Res Ther · 2021"
+      },
+      "file_url": "/media/publications/adsc-prp-diabetic-wound-notch.pdf",
+      "cover_url": "/media/publications/adsc-prp-diabetic-wound-notch.jpg",
+      "page_count": 24,
+      "file_size": 15780922,
+      "is_published": true,
+      "sort_order": 2
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1004",
+      "title": {
+        "ar": "Functional Recellularization of Acellular Rat Liver Scaffold by Induced Pluripotent Stem Cells: Molecular Evidence for Wnt/B-Catenin Upregulation",
+        "en": "Functional Recellularization of Acellular Rat Liver Scaffold by Induced Pluripotent Stem Cells: Molecular Evidence for Wnt/B-Catenin Upregulation"
+      },
+      "description": {
+        "ar": "إعادة تعمير هيكل كبد فأر منزوع الخلايا بالخلايا الجذعية المحفَّزة متعددة القدرات، مع دليل جزيئي على تنشيط مسار Wnt/β-catenin.",
+        "en": "Repopulating an acellular rat liver scaffold with induced pluripotent stem cells, with molecular evidence of Wnt/β-catenin upregulation."
+      },
+      "tag": {
+        "ar": "Cells · 2021",
+        "en": "Cells · 2021"
+      },
+      "file_url": "/media/publications/ipsc-liver-scaffold-wnt.pdf",
+      "cover_url": "/media/publications/ipsc-liver-scaffold-wnt.jpg",
+      "page_count": 3,
+      "file_size": 1252267,
+      "is_published": true,
+      "sort_order": 3
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1005",
+      "title": {
+        "ar": "Oncoplastic Volume Replacement for Breast Cancer: Latissimus Dorsi Flap versus Thoracodorsal Artery Perforator Flap",
+        "en": "Oncoplastic Volume Replacement for Breast Cancer: Latissimus Dorsi Flap versus Thoracodorsal Artery Perforator Flap"
+      },
+      "description": {
+        "ar": "مقارنة شريحة العضلة الظهرية العريضة بشريحة TDAP في تعويض حجم الثدي بعد جراحات الحفاظ على الثدي: النتائج ورضا المريضات ووظيفة الكتف (٤٢ مريضة).",
+        "en": "Comparing the latissimus dorsi flap with the TDAP flap for volume replacement after breast-conserving surgery: outcomes, patient satisfaction and shoulder function (42 patients)."
+      },
+      "tag": {
+        "ar": "PRS Global Open · 2019",
+        "en": "PRS Global Open · 2019"
+      },
+      "file_url": "/media/publications/oncoplastic-ld-vs-tdap-breast.pdf",
+      "cover_url": "/media/publications/oncoplastic-ld-vs-tdap-breast.jpg",
+      "page_count": 7,
+      "file_size": 848132,
+      "is_published": true,
+      "sort_order": 4
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1006",
+      "title": {
+        "ar": "Functional and Aesthetic Outcomes of Reconstruction of Soft-Tissue Defects of the Heel with Free Flap",
+        "en": "Functional and Aesthetic Outcomes of Reconstruction of Soft-Tissue Defects of the Heel with Free Flap"
+      },
+      "description": {
+        "ar": "تقييم النتائج الوظيفية والجمالية لترميم عيوب الأنسجة الرخوة في الكعب بالشريحة الحرة (الساعد أو الفخذ الأمامي الجانبي) على ٢٥ مريضًا.",
+        "en": "Functional and aesthetic outcomes of reconstructing heel soft-tissue defects with a free radial forearm or anterolateral thigh flap in 25 patients."
+      },
+      "tag": {
+        "ar": "JPRAS Open · 2019",
+        "en": "JPRAS Open · 2019"
+      },
+      "file_url": "/media/publications/free-flap-heel-reconstruction.pdf",
+      "cover_url": "/media/publications/free-flap-heel-reconstruction.jpg",
+      "page_count": 10,
+      "file_size": 1258601,
+      "is_published": true,
+      "sort_order": 5
+    },
+    {
+      "id": "5b0d1c3e-6a41-4f6e-9d2b-0c1a7e5f1007",
+      "title": {
+        "ar": "Outcome of Pedicled Thoracodorsal Artery Perforator Flap in the Surgical Treatment of Stage II and III Hidradenitis Suppurativa of Axilla",
+        "en": "Outcome of Pedicled Thoracodorsal Artery Perforator Flap in the Surgical Treatment of Stage II and III Hidradenitis Suppurativa of Axilla"
+      },
+      "description": {
+        "ar": "نتائج شريحة الشريان الثاقب الصدري الظهري (TDAP) في ترميم الإبط بعد الاستئصال الواسع لالتهاب الغدد العرقية القيحي (المرحلتان الثانية والثالثة) على ٢٠ مريضًا.",
+        "en": "Results of the pedicled thoracodorsal artery perforator (TDAP) flap in reconstructing the axilla after wide excision of stage II–III hidradenitis suppurativa in 20 patients."
+      },
+      "tag": {
+        "ar": "Ann Plast Surg · 2018",
+        "en": "Ann Plast Surg · 2018"
+      },
+      "file_url": "/media/publications/tdap-flap-hidradenitis-axilla.pdf",
+      "cover_url": "/media/publications/tdap-flap-hidradenitis-axilla.jpg",
+      "page_count": 6,
+      "file_size": 346592,
+      "is_published": true,
+      "sort_order": 6
     }
   ]
 }

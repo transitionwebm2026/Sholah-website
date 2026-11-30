@@ -1,4 +1,4 @@
-import {restSelect} from './rest';
+import {CmsError, restSelect} from './rest';
 import type {
   ArticleCardRow,
   ArticleRow,
@@ -6,6 +6,7 @@ import type {
   FaqRow,
   HeroRow,
   ProcedureRow,
+  PublicationRow,
   ReviewRow,
   SectionRow,
   ServiceRow,
@@ -25,6 +26,8 @@ export type Datasets = {
   /** One full article, by slug. */
   article: ArticleRow | null;
   videos: VideoRow[];
+  /** The research PDFs; empty until the `publications` table exists. */
+  publications: PublicationRow[];
   reviews: ReviewRow[];
   faqs: FaqRow[];
 };
@@ -47,6 +50,7 @@ const QUERIES: Record<Exclude<DatasetName, 'article'>, {table: string; query: Re
   },
   articles: {table: 'articles', query: {select: ARTICLE_CARD_COLUMNS, order: 'published_at.desc'}},
   videos: {table: 'videos_gallery', query: {select: '*', order: ORDER}},
+  publications: {table: 'publications', query: {select: '*', order: ORDER}},
   reviews: {table: 'patient_reviews', query: {select: '*', order: ORDER}},
   faqs: {table: 'faqs', query: {select: '*', order: ORDER}}
 };
@@ -58,7 +62,14 @@ export async function fetchDataset<N extends DatasetName>(name: N, slug?: string
     return (rows[0] ?? null) as Datasets[N];
   }
   const {table, query, single} = QUERIES[name as Exclude<DatasetName, 'article'>];
-  const rows = await restSelect<unknown>(table, query);
+  let rows: unknown[];
+  try {
+    rows = await restSelect<unknown>(table, query);
+  } catch (error) {
+    // The site may be built before supabase/updates/2026-11-30-publications.sql was run: no PDFs yet, not a failed build.
+    if (name === 'publications' && error instanceof CmsError && error.status === 404) return [] as unknown as Datasets[N];
+    throw error;
+  }
   return (single ? (rows[0] ?? null) : rows) as Datasets[N];
 }
 

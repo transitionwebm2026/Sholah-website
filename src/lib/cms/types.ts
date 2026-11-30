@@ -92,6 +92,8 @@ export type SectionContents = {
   'reviews.blocks': {grid?: Heading};
   'videos.blocks': {grid?: Heading};
   'articles.blocks': {grid?: Heading};
+  /** Heading above the research PDFs at the bottom of the articles page. */
+  publications: Heading;
   /** Contact page: "where & when" section (weekly schedule + locations). */
   'contact.blocks': {schedule?: Heading};
 };
@@ -182,6 +184,23 @@ export type VideoRow = {
   is_featured: boolean;
   is_published?: boolean;
   sort_order: number;
+};
+
+/** A research paper (PDF) shown as a book on the articles page; its cover, page count and size are read from the file. */
+export type PublicationRow = {
+  id: string;
+  title: L10n;
+  /** One-line summary under the title. */
+  description: L10n;
+  /** Small chip above the title, e.g. "Cells · 2021" (journal and year). */
+  tag: L10n;
+  file_url: string;
+  cover_url: string | null;
+  page_count: number | null;
+  /** Bytes. */
+  file_size: number | null;
+  sort_order: number;
+  is_published?: boolean;
 };
 
 export type ReviewRow = {
