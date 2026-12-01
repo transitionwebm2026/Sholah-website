@@ -7,6 +7,7 @@ import type {ReactNode} from 'react';
 import {FloatingContact} from '@/components/layout/FloatingContact';
 import {Footer} from '@/components/layout/Footer';
 import {Header} from '@/components/layout/Header';
+import {InstantNav} from '@/components/ui/InstantNav';
 import {JsonLd} from '@/components/ui/JsonLd';
 import {PointerFx} from '@/components/ui/PointerFx';
 import {RevealFx} from '@/components/ui/RevealFx';
@@ -56,6 +57,7 @@ export async function generateMetadata({params}: Omit<Props, 'children'>): Promi
     creator: site.siteName,
     publisher: site.siteName,
     category: 'health',
+    verification: {google: siteConfig.googleSiteVerification},
     formatDetection: {telephone: false, email: false, address: false},
     robots: {
       index: true,
@@ -101,6 +103,7 @@ export default async function LocaleLayout({children, params}: Props) {
               <FloatingContact />
             </ArticleLinksProvider>
           </SiteProvider>
+          <InstantNav />
           <PointerFx />
           <RevealFx />
         </NextIntlClientProvider>

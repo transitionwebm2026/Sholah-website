@@ -3,7 +3,7 @@
 import {useEffect} from 'react';
 
 const SELECTOR = '[data-reveal]';
-const STAGGER_MS = 110;
+const STAGGER_MS = 60;
 const MAX_STAGGER = 5;
 
 /**

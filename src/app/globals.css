@@ -140,7 +140,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal-state='in'] {
-    animation: fx-reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
+    animation: fx-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) backwards;
   }
   [data-reveal-state='in'][data-reveal-dir='pop'] {
     animation-name: fx-pop;
@@ -148,7 +148,7 @@
 
   .fx-enter {
     --reveal-y: 32px;
-    animation: fx-reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) backwards;
+    animation: fx-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) backwards;
   }
 
   /* Eyebrow rules draw out from the start edge just after their text lands. */
@@ -169,7 +169,7 @@
 
   /* Hero portrait: a slow settle instead of a fade, so the LCP image is painted immediately. */
   .fx-portrait {
-    animation: fx-portrait 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: fx-portrait 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* Ambient glows drift slowly behind heroes and CTAs. */

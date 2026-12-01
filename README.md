@@ -21,7 +21,7 @@ Bilingual (Arabic RTL default / English LTR) static website built with **Next.js
    (not the folder itself). Make sure the hidden `.htaccess` file is uploaded too.
 3. Enable SSL in hPanel, then uncomment the HTTPS and HSTS lines in `public/.htaccess` and rebuild.
 
-`.htaccess` handles: `/` → `/ar/` or `/en/` (saved choice → browser language → Arabic), `/about` → `/ar/about/`,
+`.htaccess` handles: `/` → `/ar/` or `/en/` (saved choice → Arabic; the browser language is ignored), `/about` → `/ar/about/`,
 the custom `404.html`, security headers, caching and compression.
 
 ## Before going live — replace the placeholders

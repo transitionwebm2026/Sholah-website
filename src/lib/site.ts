@@ -3,7 +3,9 @@
  * links, branches, hours…) now lives in the CMS: Dashboard → Global settings.
  */
 export const siteConfig = {
-  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, '')
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, ''),
+  /** Google Search Console "HTML tag" verification token (the `content` value). Omitted when empty. */
+  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined
 } as const;
 
 /** `number`: international format, digits only (as stored in the CMS). */

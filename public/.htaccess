@@ -1,28 +1,27 @@
 # =====================================================================
 #  Static export configuration for Hostinger (Apache / LiteSpeed)
 #  Upload the CONTENTS of the `out/` folder into `public_html/`.
-#  This file is copied into `out/` automatically on every build.
+#  This file is copied into `out/` automatically on every build, and
+#  `scripts/finalize-htaccess.mjs` (postbuild) then fills in the `@@…@@` markers below from
+#  NEXT_PUBLIC_SITE_URL: the HTTP→HTTPS / www ↔ non-www 301 redirects and the HSTS header.
+#  Edit the domain in `.env.production`, never in the generated `out/.htaccess`.
 # =====================================================================
 
 Options -MultiViews -Indexes
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
+ErrorDocument 500 /500.html
+ErrorDocument 503 /500.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # --- Force HTTPS: uncomment after SSL is active in hPanel -------------
-  # RewriteCond %{HTTPS} off
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # @@CANONICAL_REDIRECTS@@
 
   # --- "/" → preferred language ----------------------------------------
-  # 1) language previously chosen with the switcher (NEXT_LOCALE cookie)
-  # 2) browser language   3) Arabic (default)
+  # 1) language the visitor explicitly chose with the switcher (NEXT_LOCALE cookie)
+  # 2) Arabic, always (the browser's language is deliberately ignored)
   RewriteCond %{HTTP_COOKIE} (^|;\s*)NEXT_LOCALE=en(;|$) [NC]
-  RewriteRule ^$ /en/ [R=302,L,E=LOCALE_REDIRECT:1]
-  RewriteCond %{HTTP_COOKIE} (^|;\s*)NEXT_LOCALE=ar(;|$) [NC]
-  RewriteRule ^$ /ar/ [R=302,L,E=LOCALE_REDIRECT:1]
-  RewriteCond %{HTTP:Accept-Language} ^en [NC]
   RewriteRule ^$ /en/ [R=302,L,E=LOCALE_REDIRECT:1]
   RewriteRule ^$ /ar/ [R=302,L,E=LOCALE_REDIRECT:1]
 
@@ -49,11 +48,10 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
-  # Enable once the whole site is served over HTTPS:
-  # Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+  # @@HSTS@@
 
   # The language redirect at "/" depends on the visitor, so it must not be cached.
-  Header always set Vary "Accept-Language, Cookie" env=LOCALE_REDIRECT
+  Header always set Vary "Cookie" env=LOCALE_REDIRECT
   Header always set Cache-Control "no-store" env=LOCALE_REDIRECT
 
   # Fingerprinted build assets (/_next/static/…): cache for a year.
@@ -65,7 +63,7 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   # Pages, RSC payloads, sitemap: always revalidate so new deployments show immediately.
-  <FilesMatch "\.(html|txt|xml|webmanifest)$">
+  <FilesMatch "\.(html|txt|xml|json|webmanifest)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 </IfModule>

@@ -10,6 +10,7 @@
  *   src/assets/images/brand/mark.png             on-dark figure only (article byline)
  *   src/assets/images/brand/transition.png       trimmed Transition mark
  *   src/app/icon.png, src/app/apple-icon.png     favicons (original colours on white)
+ *   src/app/icon1..3.png (16/32/48), favicon.ico  favicon set for tab bars and Google Search results
  *   public/images/icon-192.png, icon-512.png     web-app manifest + JSON-LD logo
  *   public/images/og-ar.jpg, og-en.jpg           link previews (1200×630)
  *
@@ -201,6 +202,34 @@ async function iconTile(size, {radius = 0, fill}) {
     .toBuffer();
 }
 
+/**
+ * Packs PNG images into a multi-size .ico (the format allows PNG payloads since Windows Vista),
+ * so `/favicon.ico` works for crawlers and browsers that never read the <link> tags.
+ */
+function buildIco(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(images.length, 4);
+  let offset = 6 + images.length * 16;
+  const entries = images.map(({size, png}) => {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0);
+    entry.writeUInt8(size >= 256 ? 0 : size, 1);
+    entry.writeUInt16LE(1, 4); // colour planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += png.length;
+    return entry;
+  });
+  return Buffer.concat([header, ...entries, ...images.map((i) => i.png)]);
+}
+
+async function faviconIco() {
+  const images = await Promise.all([16, 32, 48].map(async (size) => ({size, png: await iconTile(size, {fill: 0.92})})));
+  return buildIco(images);
+}
+
 /* ---------- Open Graph: on-dark logo centred on the site's navy (WhatsApp crops to the centre) ---------- */
 
 async function ogImage() {
@@ -254,6 +283,11 @@ const outputs = [
   [path.join(BRAND, 'transition.png'), transitionMark()],
   [path.join(APP, 'icon.png'), iconTile(192, {radius: 40, fill: 0.86})],
   [path.join(APP, 'apple-icon.png'), iconTile(180, {fill: 0.76})],
+  // Google Search only shows favicons whose size is a multiple of 48 px, hence the 48 and 192 tiles.
+  [path.join(APP, 'icon1.png'), iconTile(16, {fill: 0.92})],
+  [path.join(APP, 'icon2.png'), iconTile(32, {fill: 0.92})],
+  [path.join(APP, 'icon3.png'), iconTile(48, {fill: 0.92})],
+  [path.join(APP, 'favicon.ico'), faviconIco()],
   [path.join(PUBLIC, 'icon-192.png'), iconTile(192, {fill: 0.62})],
   [path.join(PUBLIC, 'icon-512.png'), iconTile(512, {fill: 0.62})]
 ];
