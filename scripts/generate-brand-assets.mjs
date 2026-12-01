@@ -9,7 +9,7 @@
  *   public/media/brand/logo-horizontal.png       on-dark logo, figure + one-line name/tagline (header; CMS default)
  *   src/assets/images/brand/mark.png             on-dark figure only (article byline)
  *   src/assets/images/brand/transition.png       trimmed Transition mark
- *   src/app/icon.png, src/app/apple-icon.png     favicons (original colours on white)
+ *   src/app/icon.png, src/app/apple-icon.png     favicons (round, transparent corners; apple-icon is square)
  *   src/app/icon1..3.png (16/32/48), favicon.ico  favicon set for tab bars and Google Search results
  *   public/images/icon-192.png, icon-512.png     web-app manifest + JSON-LD logo
  *   public/images/og-ar.jpg, og-en.jpg           link previews (1200×630)
@@ -186,15 +186,27 @@ async function markOnDark() {
   return fromRaw(onDark).extract(figure).resize({height: 160}).png({compressionLevel: 9}).toBuffer();
 }
 
-/* ---------- Icons: original colours on white, so they read on light and dark tab bars ---------- */
+/* ---------- Icons: the on-dark figure on the brand navy, so they read on light and dark tab bars ---------- */
 
-/** `fill` is the figure's height as a share of the tile; 0.62 keeps it inside the maskable safe zone. */
-async function iconTile(size, {radius = 0, fill}) {
+/**
+ * `shape: 'circle'` leaves the corners transparent (browser tabs, like a globe icon); `'square'` is
+ * full-bleed, because iOS and Android crop/mask the icon themselves and would paint transparency black.
+ * `fill` is the figure's height as a share of the tile; 0.62 keeps it inside the maskable safe zone.
+ */
+async function iconTile(size, {shape = 'circle', fill}) {
   const figHeight = Math.round(size * fill);
-  const figBuffer = await fromRaw(logo).extract(figure).resize({height: figHeight}).png().toBuffer();
+  const figBuffer = await fromRaw(onDark).extract(figure).resize({height: figHeight}).png().toBuffer();
   const {width: figWidth} = await sharp(figBuffer).metadata();
+  const ring = shape === 'circle' && size >= 48 ? Math.max(2, Math.round(size * 0.035)) : 0;
+  const shapeSvg =
+    shape === 'circle'
+      ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - ring / 2}" fill="url(#bg)"${ring ? ` stroke="${GOLD}" stroke-width="${ring}"` : ''}/>`
+      : `<rect width="${size}" height="${size}" fill="url(#bg)"/>`;
   const tile = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#ffffff"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${NAVY_LIGHT}"/><stop offset="1" stop-color="${NAVY_DARK}"/></linearGradient></defs>
+      ${shapeSvg}
+    </svg>`
   );
   return sharp(tile)
     .composite([{input: figBuffer, left: Math.round((size - figWidth) / 2), top: Math.round((size - figHeight) / 2)}])
@@ -226,7 +238,7 @@ function buildIco(images) {
 }
 
 async function faviconIco() {
-  const images = await Promise.all([16, 32, 48].map(async (size) => ({size, png: await iconTile(size, {fill: 0.92})})));
+  const images = await Promise.all([16, 32, 48].map(async (size) => ({size, png: await iconTile(size, {fill: 0.8})})));
   return buildIco(images);
 }
 
@@ -281,15 +293,15 @@ const outputs = [
   [path.join(MEDIA_BRAND, 'logo-horizontal.png'), horizontalLogo()],
   [path.join(BRAND, 'mark.png'), markOnDark()],
   [path.join(BRAND, 'transition.png'), transitionMark()],
-  [path.join(APP, 'icon.png'), iconTile(192, {radius: 40, fill: 0.86})],
-  [path.join(APP, 'apple-icon.png'), iconTile(180, {fill: 0.76})],
+  [path.join(APP, 'icon.png'), iconTile(192, {fill: 0.74})],
+  [path.join(APP, 'apple-icon.png'), iconTile(180, {shape: 'square', fill: 0.66})],
   // Google Search only shows favicons whose size is a multiple of 48 px, hence the 48 and 192 tiles.
-  [path.join(APP, 'icon1.png'), iconTile(16, {fill: 0.92})],
-  [path.join(APP, 'icon2.png'), iconTile(32, {fill: 0.92})],
-  [path.join(APP, 'icon3.png'), iconTile(48, {fill: 0.92})],
+  [path.join(APP, 'icon1.png'), iconTile(16, {fill: 0.8})],
+  [path.join(APP, 'icon2.png'), iconTile(32, {fill: 0.8})],
+  [path.join(APP, 'icon3.png'), iconTile(48, {fill: 0.78})],
   [path.join(APP, 'favicon.ico'), faviconIco()],
-  [path.join(PUBLIC, 'icon-192.png'), iconTile(192, {fill: 0.62})],
-  [path.join(PUBLIC, 'icon-512.png'), iconTile(512, {fill: 0.62})]
+  [path.join(PUBLIC, 'icon-192.png'), iconTile(192, {shape: 'square', fill: 0.62})],
+  [path.join(PUBLIC, 'icon-512.png'), iconTile(512, {shape: 'square', fill: 0.62})]
 ];
 
 const og = ogImage();
