@@ -125,12 +125,13 @@ function lineBox([top, bottom], extraBottom = 0) {
 
 const onDark = toOnDark(logo);
 
-async function stackedLogo() {
+/** `outHeight` lets callers resize once, straight from the source pixels, instead of resampling twice. */
+async function stackedLogo(outHeight = 420) {
   const left = figure.left;
   const top = Math.min(figure.top, name1[0]);
   const width = textCols[1] - left;
   const height = Math.max(figure.top + figure.height, tagLines.at(-1)[1]) - top;
-  return fromRaw(onDark).extract({left, top, width, height}).resize({height: 420}).png({compressionLevel: 9}).toBuffer();
+  return fromRaw(onDark).extract({left, top, width, height}).resize({height: outHeight, kernel: 'lanczos3'}).png({compressionLevel: 9}).toBuffer();
 }
 
 /** Figure, then "DR. AHMED SHOULAH" on one line and the tagline on one line below it. */
@@ -269,11 +270,12 @@ async function ogImage() {
     <rect x="0" y="${h - 10}" width="${w}" height="10" fill="${GOLD}"/>
   </svg>`);
   const logoHeight = 430;
-  const logoBuffer = await sharp(await stackedLogo()).resize({height: logoHeight}).png().toBuffer();
+  const logoBuffer = await sharp(await stackedLogo(logoHeight)).sharpen({sigma: 0.5}).png().toBuffer();
   const {width: logoWidth} = await sharp(logoBuffer).metadata();
   return sharp(bg)
     .composite([{input: logoBuffer, left: Math.round((w - logoWidth) / 2), top: Math.round((h - logoHeight) / 2) - 5}])
-    .jpeg({quality: 88, mozjpeg: true})
+    // 4:4:4 keeps the colour detail: the default 4:2:0 smears the copper tagline against the navy.
+    .jpeg({quality: 93, mozjpeg: true, chromaSubsampling: '4:4:4'})
     .toBuffer();
 }
 

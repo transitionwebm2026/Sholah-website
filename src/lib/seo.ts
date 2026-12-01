@@ -48,7 +48,8 @@ export async function buildMetadata({
   const siteName = await getSiteName(locale);
   const url = localizedUrl(locale, path);
   const fullTitle = absoluteTitle ? title : `${title} | ${siteName}`;
-  const ogImage = image ?? {url: `/images/og-${locale}.jpg`, width: 1200, height: 630, alt: t('ogAlt')};
+  // `?v=` busts WhatsApp/Facebook's cached preview: bump it whenever og-ar/og-en.jpg is regenerated.
+  const ogImage = image ?? {url: `/images/og-${locale}.jpg?v=2`, width: 1200, height: 630, alt: t('ogAlt')};
 
   return {
     title: absoluteTitle ? {absolute: title} : title,
