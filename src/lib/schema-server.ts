@@ -3,7 +3,11 @@ import {getDataset, getView} from './cms/server';
 import type {OpeningSpecRow} from './cms/types';
 import {tr} from './cms/views';
 import {SCHEMA_ID} from './schema';
+import {siteConfig} from './site';
 import {absoluteUrl, localizedUrl} from './urls';
+
+/** schema.org MedicalSpecialty of the doctor: plastic (and reconstructive) surgery, not general surgery. */
+const SPECIALTY = 'https://schema.org/PlasticSurgery';
 
 /** Branches may list only a name and hours, without an address. */
 function postalAddress(address: string) {
@@ -61,11 +65,11 @@ export async function getSiteSchema(locale: Locale) {
         description: tr(home?.meta_description, locale) || tr(home?.description, locale),
         url: localizedUrl(locale),
         logo: absoluteUrl('/images/icon-512.png'),
-        image: absoluteUrl(`/images/og-${locale}.jpg`),
+        image: absoluteUrl(siteConfig.ogImage),
         telephone,
         email: site.email || undefined,
         priceRange: '$$',
-        medicalSpecialty: 'https://schema.org/Surgical',
+        medicalSpecialty: SPECIALTY,
         ...(mainBranch ? {address: postalAddress(mainBranch.address), geo: geo(0)} : {}),
         openingHoursSpecification,
         sameAs,
@@ -84,12 +88,14 @@ export async function getSiteSchema(locale: Locale) {
         '@id': SCHEMA_ID.physician,
         name: site.doctor.name,
         description: site.doctor.title,
+        jobTitle: site.doctor.title || undefined,
+        knowsAbout: site.services.map((c) => c.title),
         url: localizedUrl(locale, '/about'),
         image: photo,
         telephone,
         priceRange: '$$',
         ...(mainBranch ? {address: postalAddress(mainBranch.address)} : {}),
-        medicalSpecialty: 'https://schema.org/Surgical',
+        medicalSpecialty: SPECIALTY,
         isAcceptingNewPatients: true,
         openingHoursSpecification,
         sameAs,

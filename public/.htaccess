@@ -25,6 +25,15 @@ ErrorDocument 503 /500.html
   RewriteRule ^$ /en/ [R=302,L,E=LOCALE_REDIRECT:1]
   RewriteRule ^$ /ar/ [R=302,L,E=LOCALE_REDIRECT:1]
 
+  # --- Renamed article URLs (2026-12-01: the old slugs described general-surgery topics) -------
+  RewriteRule ^(ar|en)/articles/laparoscopic-gallbladder-removal-guide/?$ /$1/articles/hand-tendon-injuries-finger-movement/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/inguinal-hernia-when-to-operate/?$ /$1/articles/peripheral-nerve-injuries-surgery/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/hemorrhoids-modern-treatment/?$ /$1/articles/old-burn-scars-reconstruction/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/thyroid-nodules-explained/?$ /$1/articles/tissue-reconstruction-after-trauma/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/preparing-for-surgery-checklist/?$ /$1/articles/breast-reconstruction-after-mastectomy/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/appendicitis-warning-signs/?$ /$1/articles/rhinoplasty-appearance-and-breathing/ [R=301,L]
+  RewriteRule ^(ar|en)/articles/recovery-after-abdominal-surgery/?$ /$1/articles/tummy-tuck-vs-liposuction/ [R=301,L]
+
   # --- Unprefixed page URLs (/about, /services/…) → Arabic version ------
   RewriteRule ^(about|services|reviews|videos|articles|contact)(/.*)?$ /ar/$1$2 [R=301,L]
 

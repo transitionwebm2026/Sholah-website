@@ -35,7 +35,7 @@ the custom `404.html`, security headers, caching and compression.
 | YouTube video IDs | `src/lib/content.ts` (`videoMeta`, `featureVideos`); empty IDs show "coming soon" |
 | Photos (doctor, services, articles, video posters, certificates) | Overwrite files in `src/assets/images/` keeping the same names; any size is fine — they are resized on build |
 | Procedure photos (cards on /services) | `src/assets/images/procedures/<id>.jpg`, 3:2 — `<id>` is the procedure's `id` in `Services.categories` (e.g. `cholecystectomy.jpg`) |
-| Logo, favicons, social share images | Replace `public/images/Ahmed Sholah logo 3.png` (doctor) or `logo-01.png` (Transition credit), then `npm run images:brand` — regenerates the header/footer logos, favicons and `og-ar.jpg` / `og-en.jpg` |
+| Logo, favicons, social share images | Replace `public/images/Ahmed Sholah logo 3.png` (doctor) or `logo-01.png` (Transition credit), then `npm run images:brand` — regenerates the header/footer logos and favicons. The link-preview image is a photo: `npm run images:og -- photo.jpg` (then rename it, see `siteConfig.ogImage`) |
 | Hero image (every page) | `src/assets/images/doctor/portrait.jpg`, centred behind the hero; a page can pass its own via `<PageHero image={...}>` |
 | Arabic font (optional "KO Sans") | `src/lib/fonts.ts` — swap `Cairo(...)` for `localFont(...)` |
 

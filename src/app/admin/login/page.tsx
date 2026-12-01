@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-brand text-2xl font-bold text-gold-300 shadow-gold">ش</span>
           <h1 className="mt-5 text-2xl font-bold">لوحة تحكم الموقع</h1>
-          <p className="mt-2 text-sm text-white/60">د. أحمد شولح — استشاري الجراحة العامة والمناظير</p>
+          <p className="mt-2 text-sm text-white/60">د. أحمد شولح — استشاري جراحة التجميل والإصلاح والحروق</p>
         </div>
 
         <form onSubmit={submit} className="space-y-5 rounded-2xl border border-white/10 bg-navy-900/70 p-6 shadow-luxe sm:p-8">

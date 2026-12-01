@@ -12,7 +12,7 @@
  *   src/app/icon.png, src/app/apple-icon.png     favicons (round, transparent corners; apple-icon is square)
  *   src/app/icon1..3.png (16/32/48), favicon.ico  favicon set for tab bars and Google Search results
  *   public/images/icon-192.png, icon-512.png     web-app manifest + JSON-LD logo
- *   (link previews og-ar/og-en.jpg come from a photo instead: see scripts/generate-og-image.mjs)
+ *   (the link-preview image comes from a photo instead: see scripts/generate-og-image.mjs)
  *
  * The site is dark navy, where the logo's navy lettering would disappear, so the on-dark variant
  * turns navy into white and lifts the charcoal swoosh to silver while keeping the copper as is.

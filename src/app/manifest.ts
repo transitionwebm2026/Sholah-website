@@ -4,9 +4,9 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'د. أحمد شولح — استشاري الجراحة العامة والمناظير',
+    name: 'د. أحمد شولح — استشاري جراحة التجميل والإصلاح والحروق',
     short_name: 'د. أحمد شولح',
-    description: 'Consultant of General & Laparoscopic Surgery',
+    description: 'Consultant Plastic, Reconstructive & Burn Surgeon',
     start_url: '/ar/',
     scope: '/',
     display: 'standalone',

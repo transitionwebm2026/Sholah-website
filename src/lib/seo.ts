@@ -5,6 +5,7 @@ import {routing, type Locale} from '@/i18n/routing';
 import {getDataset} from './cms/server';
 import type {PageKey} from './cms/types';
 import {tr} from './cms/views';
+import {siteConfig} from './site';
 import {absoluteUrl, languageAlternates, localizedUrl} from './urls';
 
 export {absoluteUrl, languageAlternates, localizedUrl};
@@ -48,8 +49,7 @@ export async function buildMetadata({
   const siteName = await getSiteName(locale);
   const url = localizedUrl(locale, path);
   const fullTitle = absoluteTitle ? title : `${title} | ${siteName}`;
-  // `?v=` busts WhatsApp/Facebook's cached preview: bump it whenever og-ar/og-en.jpg is regenerated.
-  const ogImage = image ?? {url: `/images/og-${locale}.jpg?v=3`, width: 1200, height: 630, alt: t('ogAlt')};
+  const ogImage = image ?? {url: siteConfig.ogImage, type: 'image/jpeg', width: 1200, height: 630, alt: t('ogAlt')};
 
   return {
     title: absoluteTitle ? {absolute: title} : title,

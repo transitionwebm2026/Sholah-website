@@ -5,7 +5,13 @@
 export const siteConfig = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, ''),
   /** Google Search Console "HTML tag" verification token (the `content` value). Omitted when empty. */
-  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined
+  googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  /**
+   * Link-preview image (WhatsApp, Facebook, X…), made by `npm run images:og`. Platforms cache an
+   * image by its URL for days, so when you replace the picture also CHANGE THIS FILE NAME (and the
+   * name inside scripts/generate-og-image.mjs), never reuse the old one.
+   */
+  ogImage: '/og/dr-ahmed-shoulah.jpg'
 } as const;
 
 /** `number`: international format, digits only (as stored in the CMS). */
