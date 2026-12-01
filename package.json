@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "images:placeholders": "node scripts/generate-placeholders.mjs",
-    "images:brand": "node scripts/generate-brand-assets.mjs"
+    "images:brand": "node scripts/generate-brand-assets.mjs",
+    "images:og": "node scripts/generate-og-image.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

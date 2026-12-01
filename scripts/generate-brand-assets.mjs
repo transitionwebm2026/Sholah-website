@@ -12,7 +12,7 @@
  *   src/app/icon.png, src/app/apple-icon.png     favicons (round, transparent corners; apple-icon is square)
  *   src/app/icon1..3.png (16/32/48), favicon.ico  favicon set for tab bars and Google Search results
  *   public/images/icon-192.png, icon-512.png     web-app manifest + JSON-LD logo
- *   public/images/og-ar.jpg, og-en.jpg           link previews (1200×630)
+ *   (link previews og-ar/og-en.jpg come from a photo instead: see scripts/generate-og-image.mjs)
  *
  * The site is dark navy, where the logo's navy lettering would disappear, so the on-dark variant
  * turns navy into white and lifts the charcoal swoosh to silver while keeping the copper as is.
@@ -243,42 +243,6 @@ async function faviconIco() {
   return buildIco(images);
 }
 
-/* ---------- Open Graph: on-dark logo centred on the site's navy (WhatsApp crops to the centre) ---------- */
-
-async function ogImage() {
-  const w = 1200;
-  const h = 630;
-  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="${NAVY_LIGHT}"/>
-        <stop offset="1" stop-color="${NAVY_DARK}"/>
-      </linearGradient>
-      <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="${GOLD}" stop-opacity=".2"/>
-        <stop offset=".6" stop-color="${GOLD}" stop-opacity=".05"/>
-        <stop offset="1" stop-color="${GOLD}" stop-opacity="0"/>
-      </radialGradient>
-      <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-        <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".05"/>
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#bg)"/>
-    <rect width="100%" height="100%" fill="url(#grid)"/>
-    <ellipse cx="${w / 2}" cy="${h / 2}" rx="520" ry="400" fill="url(#glow)"/>
-    <circle cx="${w / 2}" cy="${h / 2}" r="285" fill="none" stroke="${GOLD}" stroke-opacity=".22" stroke-width="2"/>
-    <rect x="0" y="${h - 10}" width="${w}" height="10" fill="${GOLD}"/>
-  </svg>`);
-  const logoHeight = 430;
-  const logoBuffer = await sharp(await stackedLogo(logoHeight)).sharpen({sigma: 0.5}).png().toBuffer();
-  const {width: logoWidth} = await sharp(logoBuffer).metadata();
-  return sharp(bg)
-    .composite([{input: logoBuffer, left: Math.round((w - logoWidth) / 2), top: Math.round((h - logoHeight) / 2) - 5}])
-    // 4:4:4 keeps the colour detail: the default 4:2:0 smears the copper tagline against the navy.
-    .jpeg({quality: 93, mozjpeg: true, chromaSubsampling: '4:4:4'})
-    .toBuffer();
-}
-
 /* ---------- Transition mark ---------- */
 
 async function transitionMark() {
@@ -305,9 +269,6 @@ const outputs = [
   [path.join(PUBLIC, 'icon-192.png'), iconTile(192, {shape: 'square', fill: 0.62})],
   [path.join(PUBLIC, 'icon-512.png'), iconTile(512, {shape: 'square', fill: 0.62})]
 ];
-
-const og = ogImage();
-outputs.push([path.join(PUBLIC, 'og-ar.jpg'), og], [path.join(PUBLIC, 'og-en.jpg'), og]);
 
 for (const [file, buffer] of outputs) {
   await writeFile(file, await buffer);
